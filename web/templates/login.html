@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login') }} — TNFS Cloud{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="hero-card">
+    <div class="hero-badge">● TNFS hosting</div>
+    <h1 class="page-title">{{ t('login_hero_title') }}</h1>
+    <p class="lead">{{ t('login_hero_text') }}</p>
+    <div class="hero-points">
+      <div class="hero-point"><i>1</i><div><strong>{{ t('own_folder') }}</strong><br><span class="muted">{{ t('own_folder_text') }}</span></div></div>
+      <div class="hero-point"><i>2</i><div><strong>{{ t('web_panel') }}</strong><br><span class="muted">{{ t('web_panel_text') }}</span></div></div>
+      <div class="hero-point"><i>3</i><div><strong>{{ t('fujinet_access') }}</strong><br><span class="muted">{{ t('fujinet_access_text') }}</span></div></div>
+    </div>
+  </div>
+  <div class="card auth-card">
+    <h1>{{ t('login') }}</h1>
+    <p class="subtitle">{{ t('login_subtitle') }}</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="username">{{ t('login_field') }}</label><input id="username" name="username" required autofocus autocomplete="username"></div>
+      <div class="field"><label for="password">{{ t('password') }}</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
+      <button type="submit">{{ t('sign_in') }}</button>
+    </form>
+    <p class="footer-note">{{ t('no_account') }} <a href="{{ url_for('register') }}">{{ t('create_account') }}</a>.</p>
+  </div>
+</section>
+{% endblock %}

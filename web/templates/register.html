@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('create_account') }} — TNFS Cloud{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="hero-card">
+    <div class="hero-badge">● {{ t('new_account') }}</div>
+    <h1 class="page-title">{{ t('register_hero_title') }}</h1>
+    <p class="lead">{{ t('register_hero_text') }}</p>
+    <div class="hero-points">
+      <div class="hero-point"><i>✓</i><div><strong>{{ t('data_isolation') }}</strong><br><span class="muted">{{ t('data_isolation_text') }}</span></div></div>
+      <div class="hero-point"><i>✓</i><div><strong>{{ t('simple_upload') }}</strong><br><span class="muted">{{ t('simple_upload_text') }}</span></div></div>
+      <div class="hero-point"><i>✓</i><div><strong>{{ t('separate_token') }}</strong><br><span class="muted">{{ t('separate_token_text') }}</span></div></div>
+    </div>
+  </div>
+  <div class="card auth-card">
+    <h1>{{ t('create_account') }}</h1>
+    <p class="subtitle">{{ t('register_subtitle') }}</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="username">{{ t('tnfs_login') }}</label><input id="username" name="username" minlength="3" maxlength="32" required autocomplete="username"></div>
+      <div class="field"><label for="email">{{ t('email') }}</label><input id="email" type="email" name="email" required autocomplete="email"></div>
+      <div class="field"><label for="password">{{ t('panel_password') }}</label><input id="password" type="password" name="password" minlength="10" required autocomplete="new-password"></div>
+      <button type="submit">{{ t('create_account') }}</button>
+    </form>
+    <p class="footer-note">{{ t('already_account') }} <a href="{{ url_for('login') }}">{{ t('sign_in') }}</a>.</p>
+  </div>
+</section>
+{% endblock %}

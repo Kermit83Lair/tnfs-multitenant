@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t('tnfs_access') }} — TNFS Cloud{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% if first_time %}{{ t('account_created') }}{% else %}{{ t('new_tnfs_key') }}{% endif %}</h1>
+  <p>{{ t('save_key_note') }}</p>
+  <p><code style="font-size:1.2rem;word-break:break-all">{{ token }}</code></p>
+  <p>{{ t('tnfs_login') }}: <code>{{ g.user['username'] }}</code></p>
+  <p class="muted">{{ t('tnfs_warning') }}</p>
+  <p><a href="{{ url_for('dashboard') }}">{{ t('go_to_files') }}</a></p>
+</div>
+{% endblock %}

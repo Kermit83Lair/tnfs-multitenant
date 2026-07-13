@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>TNFS Multitenant 0.2.1 — documentation and guide</title><style>
+:root{
+  color-scheme:dark;
+  --bg:#07111f;--bg2:#0b1730;--panel:#101b2d;--panel2:#162338;
+  --text:#e6edf7;--muted:#9fb0c8;--border:rgba(148,163,184,.20);
+  --primary:#4f8cff;--primary2:#2563eb;--success:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+  --code:#07101d;--shadow:0 18px 60px rgba(0,0,0,.28);--radius:16px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg));color:var(--text);line-height:1.58}
+a{color:#8bb8ff;text-decoration:none} a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(7,17,31,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1440px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:800}.mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary2),var(--primary));box-shadow:0 10px 26px rgba(37,99,235,.32)}
+.langs{display:flex;gap:8px}.lang{border:1px solid var(--border);border-radius:999px;padding:7px 12px}.lang.active{background:rgba(79,140,255,.16);border-color:rgba(79,140,255,.45);color:#fff}
+.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;padding:28px 22px 64px}
+.sidebar{position:sticky;top:86px;align-self:start;max-height:calc(100vh - 108px);overflow:auto;background:rgba(16,27,45,.78);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.sidebar h3{margin:0 0 10px;font-size:.88rem;text-transform:uppercase;letter-spacing:.08em;color:#c7d5e8}.sidebar a{display:block;padding:7px 9px;border-radius:9px;color:#cbd7e9;font-size:.94rem}.sidebar a:hover{background:rgba(255,255,255,.045);text-decoration:none}
+main{min-width:0}.hero{background:radial-gradient(circle at top right,rgba(79,140,255,.14),transparent 35%),linear-gradient(180deg,rgba(22,35,56,.98),rgba(16,27,45,.98));border:1px solid var(--border);border-radius:22px;padding:36px;box-shadow:var(--shadow);margin-bottom:24px}
+.hero h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.05;margin:0 0 12px;letter-spacing:-.04em}.hero p{max-width:900px;color:#b7c7dc;font-size:1.08rem}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.badge{border:1px solid rgba(79,140,255,.30);background:rgba(79,140,255,.10);color:#bdd4ff;border-radius:999px;padding:6px 10px;font-size:.86rem}
+section{scroll-margin-top:88px;background:linear-gradient(180deg,rgba(22,35,56,.94),rgba(16,27,45,.96));border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin:0 0 20px;box-shadow:0 10px 34px rgba(0,0,0,.18)}
+h2{font-size:1.75rem;margin:0 0 14px;letter-spacing:-.02em} h3{font-size:1.18rem;margin:26px 0 10px} h4{margin:20px 0 8px} p{margin:9px 0 14px} ul,ol{padding-left:1.3rem} li{margin:.35rem 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:rgba(7,16,29,.56);border:1px solid var(--border);border-radius:13px;padding:16px}.card h3{margin:0 0 8px}.kv{display:grid;grid-template-columns:minmax(180px,.8fr) 1.2fr;border:1px solid var(--border);border-radius:13px;overflow:hidden}.kv div{padding:10px 13px;border-bottom:1px solid var(--border)}.kv div:nth-last-child(-n+2){border-bottom:0}.kv .k{font-weight:700;background:rgba(7,16,29,.48)}
+pre{position:relative;background:var(--code);border:1px solid var(--border);border-radius:13px;padding:17px 54px 17px 17px;overflow:auto;color:#d6e3f6;box-shadow:inset 0 1px 0 rgba(255,255,255,.02)}code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.91em}p code,li code,td code{background:#07101d;border:1px solid rgba(148,163,184,.14);padding:2px 6px;border-radius:7px}
+.copy{position:absolute;right:9px;top:9px;border:1px solid var(--border);background:#15233a;color:#dce8fa;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:.78rem}.copy:hover{filter:brightness(1.12)}
+.note,.warning,.danger,.success{border-radius:12px;padding:14px 16px;margin:16px 0;border:1px solid}.note{background:rgba(59,130,246,.09);border-color:rgba(59,130,246,.32)}.warning{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.35)}.danger{background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.35)}.success{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.35)}
+table{width:100%;border-collapse:collapse;margin:14px 0;border:1px solid var(--border)}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}th{background:rgba(7,16,29,.54)}tr:last-child td{border-bottom:0}
+details{border:1px solid var(--border);border-radius:12px;background:rgba(7,16,29,.36);margin:10px 0}summary{cursor:pointer;padding:13px 15px;font-weight:700}details>div{padding:0 15px 15px}
+.footer{max-width:1440px;margin:auto;padding:0 22px 40px;color:var(--muted);font-size:.9rem}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto;max-height:none}.grid{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.kv .k{border-bottom:0}.topbar-inner{align-items:flex-start}}
+@media(max-width:640px){.layout{padding:16px 12px 42px}.hero,section{padding:20px}.topbar-inner{padding:10px 12px}.brand span:last-child{display:none}}
+@media print{.topbar,.sidebar,.copy{display:none!important}.layout{display:block;padding:0}.hero,section{box-shadow:none;break-inside:avoid;background:#fff;color:#111}.hero p,.muted{color:#333}body{background:#fff;color:#111}pre{white-space:pre-wrap;background:#f5f5f5;color:#111}.footer{color:#333}}
+</style></head>
+<body><div class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><span class="mark">T</span><span>TNFS Multitenant <small style="display:block;color:var(--muted);font-weight:500">v0.2.1</small></span></a><div class="langs"><a class="lang " href="tnfs-multitenant-0.2.1-dokumentacja-PL.html">PL</a><a class="lang active" href="tnfs-multitenant-0.2.1-documentation-EN.html">EN</a></div></div></div>
+<div class="layout" id="top"><aside class="sidebar"><h3>Contents</h3><a href="#intro">Overview</a><a href="#arch">Architecture</a><a href="#req">Requirements</a><a href="#install">Installation</a><a href="#first">First start</a><a href="#use">User guide</a><a href="#admin">Administration</a><a href="#tnfs">TNFS / FujiNet connection</a><a href="#config">Configuration</a><a href="#nginx">NGINX and HTTPS</a><a href="#services">systemd services</a><a href="#storage">Accounts, database and files</a><a href="#update">Updating</a><a href="#backup">Backup and restore</a><a href="#diag">Diagnostics</a><a href="#security">Security</a><a href="#uninstall">Uninstalling</a><a href="#upstream">Changes from upstream</a></aside><main><div class="hero"><h1>TNFS Multitenant 0.2.1 — documentation and guide</h1><p>Multi-user TNFS server with a web panel for Ubuntu 26.04</p><div class="badges"><span class="badge">Ubuntu 26.04</span><span class="badge">TNFS UDP/TCP 16384</span><span class="badge">Web 8088</span><span class="badge">SQLite</span><span class="badge">PL / EN</span><span class="badge">Upstream dd565c86</span></div><h3>Quick start</h3><pre><code class="language-bash">tar -xzf tnfs-multitenant-0.2.1.tar.gz
+cd tnfs-multitenant-0.2.1
+sudo ADMIN_USER=admin ADMIN_EMAIL=admin@example.org bash install.sh
+sudo cat /root/tnfs-initial-admin.txt</code></pre></div>
+<section id="intro">
+<h2>Overview</h2>
+<p><strong>TNFS Multitenant 0.2.1</strong> extends <code>FujiNetWIFI/tnfsd</code> with user accounts, isolated folders, a web panel, storage quotas and authentication during TNFS mount.</p>
+<div class="grid"><div class="card"><h3>Web panel</h3><p>Registration, login, upload, download, folders, rename, delete, TNFS token and password changes.</p></div><div class="card"><h3>Account isolation</h3><p>Each user receives a UUID-based directory under <code>/srv/tnfs/tenants</code>.</p></div><div class="card"><h3>TNFS access</h3><p>UDP/TCP port <code>16384</code>, user login and a separate TNFS token.</p></div><div class="card"><h3>Administration</h3><p>Account status, read-only mode, storage quota and registration control.</p></div></div>
+<div class="warning"><strong>Important:</strong> TNFS does not encrypt traffic. Never reuse a TNFS token as a password elsewhere.</div>
+</section>
+<section id="arch"><h2>Architecture</h2>
+<pre><code class="language-text">Browser ──HTTP/HTTPS──&gt; Flask + Gunicorn :8088
+                         ├── SQLite: /var/lib/tnfs-panel/tnfs.db
+                         └── data:   /srv/tnfs/tenants/&lt;UUID&gt;
+
+FujiNet / TNFS client ──UDP/TCP 16384──&gt; tnfsd-multitenant
+                                             ├── chroot: /srv/tnfs/tenants
+                                             └── auth socket: /.control/auth.sock
+
+Services:
+  tnfs-panel.service
+  tnfs-authd.service
+  tnfsd-multitenant.service</code></pre>
+<p>The TNFS daemon does not access SQLite directly. Login and token verification are performed over a local Unix socket handled by <code>tnfs-authd</code>.</p></section>
+<section id="req"><h2>Requirements</h2><ul><li>Ubuntu 26.04.</li><li><code>root</code> or <code>sudo</code> access.</li><li>GitHub and PyPI access during installation.</li><li>Free ports: <code>8088/tcp</code> for the panel and <code>16384/udp</code> plus <code>16384/tcp</code> for TNFS.</li><li>Your hardware or external firewall must allow the required traffic. The installer does not modify UFW.</li></ul><div class="note">The installer does not install, modify or restart NGINX.</div></section>
+<section id="install"><h2>Installation</h2><h3>1. Extract</h3><pre><code class="language-bash">cd /home/kzuk
+tar -xzf tnfs-multitenant-0.2.1.tar.gz
+cd tnfs-multitenant-0.2.1</code></pre><h3>2. Install</h3><pre><code class="language-bash">sudo ADMIN_USER=admin \
+  ADMIN_EMAIL=admin@example.org \
+  bash install.sh</code></pre><p>The installer installs dependencies, creates service accounts, builds the modified <code>tnfsd</code>, initializes SQLite, creates the first administrator and starts three systemd services.</p><h3>3. Administrator credentials</h3><pre><code class="language-bash">sudo cat /root/tnfs-initial-admin.txt</code></pre><div class="danger"><strong>Do not publish this file.</strong> It contains the initial admin password and initial TNFS token.</div><h3>4. Verify</h3><pre><code class="language-bash">sudo systemctl status tnfs-authd tnfs-panel tnfsd-multitenant --no-pager
+sudo ss -lntup | grep -E &#x27;:8088|:16384&#x27;
+curl -sS -o /dev/null -w &#x27;HTTP %{{http_code}}\n&#x27; http://127.0.0.1:8088/login</code></pre></section>
+<section id="first"><h2>First start</h2><ol><li>Open <code>http://SERVER_ADDRESS:8088/login</code>.</li><li>Sign in with the credentials from <code>/root/tnfs-initial-admin.txt</code>.</li><li>Change the administrator password in the panel.</li><li>Rotate the TNFS token if it appeared in logs or was shared.</li><li>Use Administration to decide whether public registration should remain open.</li></ol><div class="note">The panel password and TNFS token are separate values. FujiNet uses the TNFS token, not the panel password.</div></section>
+<section id="use"><h2>User guide</h2><h3>Registration and login</h3><p>A user creates an account through the registration page. The TNFS token is shown only once; the database stores only its hash.</p><h3>Files</h3><ul><li>upload multiple files,</li><li>create subfolders,</li><li>download files,</li><li>rename entries,</li><li>delete files and folders,</li><li>monitor used space and quota.</li></ul><h3>TNFS write mode</h3><p>“Allow direct write via TNFS” allows the TNFS client to create and modify files. Remount the share after changing this setting.</p><div class="warning">Safer model: write only through the HTTPS panel and keep TNFS read-only.</div></section>
+<section id="admin"><h2>Administration</h2><p>An administrator can:</p><ul><li>open or close registration,</li><li>activate or block accounts,</li><li>set TNFS read-only mode,</li><li>set a storage quota in MiB,</li><li>review users and e-mail addresses.</li></ul><h3>List accounts from the shell</h3><pre><code class="language-bash">sqlite3 -header -column /var/lib/tnfs-panel/tnfs.db \
+&#x27;SELECT id,username,email,tenant_uuid,quota_bytes/1024/1024 AS quota_mib,read_only,active,is_admin,created_at,last_login_at FROM users;&#x27;</code></pre><h3>Create an emergency administrator</h3><pre><code class="language-bash">cd /opt/tnfs-multitenant/web
+sudo -u tnfsweb env \
+  TNFS_DB_PATH=/var/lib/tnfs-panel/tnfs.db \
+  TNFS_TENANT_ROOT=/srv/tnfs/tenants \
+  /opt/tnfs-multitenant/venv/bin/python manage.py create-admin \
+  --username rescue-admin \
+  --email rescue-admin@example.org</code></pre><p>The command prompts for a password and prints a new TNFS token.</p></section>
+<section id="tnfs"><h2>TNFS / FujiNet connection</h2><h3>Client with login and password fields</h3><pre><code class="language-text">Host:       server IP address or DNS name
+Port:       16384
+Login:      panel username
+Password:   TNFS token
+Mountpoint: /</code></pre><h3>Client without separate login/password fields</h3><pre><code class="language-text">/@LOGIN/TNFS_TOKEN</code></pre><p>Example:</p><pre><code class="language-text">/@kermit83/AbCdEf123456...</code></pre><div class="warning">The token is sent without encryption by TNFS. Do not reuse it anywhere else.</div></section>
+<section id="config"><h2>Configuration</h2><p>Main configuration file:</p><pre><code class="language-text">/etc/tnfs-panel.env</code></pre><table><thead><tr><th>Variable</th><th>Purpose</th><th>Default</th></tr></thead><tbody><tr><td><code>TNFS_SECRET_KEY</code></td><td>Flask session secret.</td><td>generated at install</td></tr><tr><td><code>TNFS_DB_PATH</code></td><td>SQLite database path.</td><td><code>/var/lib/tnfs-panel/tnfs.db</code></td></tr><tr><td><code>TNFS_TENANT_ROOT</code></td><td>User data root.</td><td><code>/srv/tnfs/tenants</code></td></tr><tr><td><code>TNFS_AUTH_SOCKET_HOST</code></td><td>Host-side auth socket path.</td><td><code>/srv/tnfs/tenants/.control/auth.sock</code></td></tr><tr><td><code>TNFS_DEFAULT_QUOTA</code></td><td>Default quota in bytes.</td><td><code>1073741824</code> (1 GiB)</td></tr><tr><td><code>TNFS_MAX_UPLOAD</code></td><td>Maximum upload request size.</td><td><code>268435456</code> (256 MiB)</td></tr><tr><td><code>TNFS_COOKIE_SECURE</code></td><td>Secure cookie flag; set to <code>1</code> with HTTPS.</td><td><code>0</code></td></tr><tr><td><code>TNFS_PANEL_BIND</code></td><td>Gunicorn bind address.</td><td><code>0.0.0.0:8088</code></td></tr></tbody></table><h3>Change the panel address</h3><pre><code class="language-bash">sudo sed -i &#x27;s/^TNFS_PANEL_BIND=.*/TNFS_PANEL_BIND=10.1.2.5:8088/&#x27; /etc/tnfs-panel.env
+sudo systemctl restart tnfs-panel</code></pre><p>When using a reverse proxy, prefer <code>127.0.0.1:8088</code>.</p></section>
+<section id="nginx"><h2>NGINX and HTTPS</h2><p>The installer leaves NGINX untouched. An example vhost is available at <code>/opt/tnfs-multitenant/nginx/tnfs-panel.example.conf</code>.</p><pre><code class="language-nginx">server {
+    listen 80;
+    listen [::]:80;
+    server_name tnfs.example.com;
+
+    client_max_body_size 256m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8088;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
+}</code></pre><p>After enabling HTTPS:</p><pre><code class="language-bash">sudo sed -i &#x27;s/^TNFS_COOKIE_SECURE=.*/TNFS_COOKIE_SECURE=1/&#x27; /etc/tnfs-panel.env
+sudo sed -i &#x27;s/^TNFS_PANEL_BIND=.*/TNFS_PANEL_BIND=127.0.0.1:8088/&#x27; /etc/tnfs-panel.env
+sudo systemctl restart tnfs-panel
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre></section>
+<section id="services"><h2>systemd services</h2><div class="kv"><div class="k"><code>tnfs-authd.service</code></div><div>Verifies login and token over a Unix socket.</div><div class="k"><code>tnfs-panel.service</code></div><div>Flask/Gunicorn, port 8088 by default.</div><div class="k"><code>tnfsd-multitenant.service</code></div><div>Modified TNFS server on UDP/TCP 16384.</div></div><pre><code class="language-bash">sudo systemctl status tnfs-authd tnfs-panel tnfsd-multitenant --no-pager
+sudo systemctl restart tnfs-authd tnfs-panel tnfsd-multitenant
+sudo journalctl -u tnfs-panel -f
+sudo journalctl -u tnfs-authd -f
+sudo journalctl -u tnfsd-multitenant -f</code></pre></section>
+<section id="storage"><h2>Accounts, database and files</h2><div class="kv"><div class="k">Account database</div><div><code>/var/lib/tnfs-panel/tnfs.db</code></div><div class="k">User files</div><div><code>/srv/tnfs/tenants/&lt;tenant_uuid&gt;/</code></div><div class="k">Configuration</div><div><code>/etc/tnfs-panel.env</code></div><div class="k">Application code</div><div><code>/opt/tnfs-multitenant</code></div><div class="k">tnfsd sources</div><div><code>/usr/local/src/tnfsd-multitenant</code></div><div class="k">Binary</div><div><code>/usr/local/bin/tnfsd-multitenant</code></div></div><h3>Map usernames to directories</h3><pre><code class="language-bash">sqlite3 -header -column /var/lib/tnfs-panel/tnfs.db \
+&quot;SELECT username, &#x27;/srv/tnfs/tenants/&#x27; || tenant_uuid AS directory FROM users;&quot;</code></pre><p>Panel passwords and TNFS tokens are stored as scrypt hashes, not plaintext.</p></section>
+<section id="update"><h2>Updating</h2><pre><code class="language-bash">cd /home/kzuk
+tar -xzf tnfs-multitenant-0.2.1.tar.gz
+cd tnfs-multitenant-0.2.1
+sudo bash update.sh</code></pre><p>The update preserves:</p><ul><li><code>/var/lib/tnfs-panel/tnfs.db</code>,</li><li><code>/srv/tnfs/tenants</code>,</li><li><code>/etc/tnfs-panel.env</code>.</li></ul><div class="warning">Application code under <code>/opt/tnfs-multitenant</code> is synchronized with <code>rsync --delete</code>. Manual edits to code or templates may be removed.</div></section>
+<section id="backup"><h2>Backup and restore</h2><h3>Consistent backup</h3><pre><code class="language-bash">sudo systemctl stop tnfs-panel tnfs-authd tnfsd-multitenant
+sudo tar -C / -czf /root/tnfs-backup-$(date +%F-%H%M).tar.gz \
+  var/lib/tnfs-panel \
+  srv/tnfs/tenants \
+  etc/tnfs-panel.env
+sudo systemctl start tnfs-authd tnfs-panel tnfsd-multitenant</code></pre><h3>Restore</h3><pre><code class="language-bash">sudo systemctl stop tnfs-panel tnfs-authd tnfsd-multitenant
+sudo tar -C / -xzf /root/tnfs-backup-YYYY-MM-DD-HHMM.tar.gz
+sudo chown -R tnfsweb:tnfs /var/lib/tnfs-panel
+sudo chown root:tnfs /srv/tnfs/tenants
+sudo chown tnfsweb:tnfs /srv/tnfs/tenants/.control
+sudo chmod 0770 /srv/tnfs/tenants /srv/tnfs/tenants/.control
+sudo systemctl start tnfs-authd tnfs-panel tnfsd-multitenant</code></pre></section>
+<section id="diag"><h2>Diagnostics</h2><details open><summary>The panel is not reachable from another computer</summary><div><pre><code class="language-bash">grep &#x27;^TNFS_PANEL_BIND=&#x27; /etc/tnfs-panel.env
+sudo ss -lntp | grep &#x27;:8088&#x27;
+curl -sS -o /dev/null -w &#x27;HTTP %{{http_code}}\n&#x27; http://127.0.0.1:8088/login
+sudo journalctl -u tnfs-panel -n 100 --no-pager</code></pre><p>Use <code>0.0.0.0:8088</code> or a specific server address for LAN access. Your hardware firewall must allow TCP 8088.</p></div></details><details><summary>TNFS is not listening on port 16384</summary><div><pre><code class="language-bash">sudo systemctl status tnfs-authd tnfsd-multitenant --no-pager
+sudo ss -lntup | grep &#x27;:16384&#x27;
+sudo journalctl -u tnfsd-multitenant -n 100 --no-pager
+sudo journalctl -u tnfs-authd -n 100 --no-pager</code></pre></div></details><details><summary>The client rejects login/token</summary><div><ul><li>The TNFS token is not the panel password.</li><li>The token may have been invalidated after rotation.</li><li>The account must be active.</li><li>For clients without fields, use <code>/@LOGIN/TOKEN</code>.</li></ul></div></details><details><summary>Verify package integrity</summary><div><pre><code class="language-bash">sha256sum -c tnfs-multitenant-0.2.1.sha256
+./tests/run_tests.sh</code></pre></div></details></section>
+<section id="security"><h2>Security</h2><ul><li>TNFS does not provide transport confidentiality.</li><li>A panel exposed outside a trusted network should use HTTPS only.</li><li>Set <code>TNFS_COOKIE_SECURE=1</code> after enabling HTTPS.</li><li>Do not publish <code>/root/tnfs-initial-admin.txt</code>.</li><li>Never reuse a TNFS token as another service password.</li><li>Read-only TNFS is the safer default.</li><li>Restrict ports 8088 and 16384 on your hardware firewall to required networks.</li></ul><div class="warning">This is an MVP without an external security audit, 2FA, e-mail verification, password recovery, billing or distributed storage.</div></section>
+<section id="uninstall"><h2>Uninstalling</h2><pre><code class="language-bash">sudo bash uninstall.sh</code></pre><p>The application, services, binary and sources are removed. The following remain:</p><ul><li><code>/srv/tnfs/tenants</code>,</li><li><code>/var/lib/tnfs-panel</code>,</li><li><code>/etc/tnfs-panel.env</code>.</li></ul></section>
+<section id="upstream"><h2>Changes from upstream</h2><p>The base is commit <code>dd565c860e4ccd066e422ba98129d2b83c8c7b1b</code> from <code>FujiNetWIFI/tnfsd</code>. The multitenant edition adds:</p><ul><li>login and token authentication during <code>MOUNT</code>,</li><li>compatibility mountpoint <code>/@LOGIN/TOKEN</code>,</li><li>per-session root and read-only policy,</li><li>per-account storage quotas,</li><li>path traversal and symlink protection,</li><li>a local authentication Unix socket,</li><li>a Flask/Gunicorn panel and SQLite database,</li><li>Polish and English UI,</li><li>systemd units, installer, updater and tests,</li><li>the <code>ENABLE_CHROOT</code> build fix.</li></ul></section>
+</main></div>
+<div class="footer">TNFS Multitenant 0.2.1 · 2026-07-13 · upstream <code>dd565c860e4ccd066e422ba98129d2b83c8c7b1b</code></div>
+<script>
+document.querySelectorAll('pre').forEach((pre)=>{
+  const b=document.createElement('button'); b.className='copy'; b.type='button'; b.textContent=document.documentElement.lang==='pl'?'Kopiuj':'Copy';
+  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.innerText.replace(/^Kopiuj\n|^Copy\n/,'')); const old=b.textContent; b.textContent=document.documentElement.lang==='pl'?'Skopiowano':'Copied'; setTimeout(()=>b.textContent=old,1200)}catch(e){}});
+  pre.appendChild(b);
+});
+</script>
+</body></html>

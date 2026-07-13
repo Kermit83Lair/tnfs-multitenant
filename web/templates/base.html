@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="{{ g.language or 'pl' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}TNFS Cloud{% endblock %}</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg-1:#071120;
+      --bg-2:#0b1730;
+      --panel:#101b2d;
+      --panel-2:#162338;
+      --border:rgba(148,163,184,.18);
+      --text:#e5edf8;
+      --muted:#9fb0c8;
+      --primary:#4f8cff;
+      --primary-2:#2563eb;
+      --danger:#dc2626;
+      --shadow:0 18px 60px rgba(0,0,0,.35);
+      --radius:18px;
+      --maxw:1180px;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      min-height:100vh;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left,rgba(79,140,255,.14),transparent 28%),
+        radial-gradient(circle at bottom right,rgba(34,197,94,.09),transparent 25%),
+        linear-gradient(180deg,var(--bg-2),var(--bg-1));
+    }
+    a{color:#8bb8ff;text-decoration:none}
+    a:hover{text-decoration:underline}
+    header{
+      position:sticky;top:0;z-index:20;
+      backdrop-filter:blur(10px);
+      background:rgba(7,17,32,.82);
+      border-bottom:1px solid var(--border);
+    }
+    .header-wrap{
+      max-width:var(--maxw);margin:0 auto;padding:14px 22px;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;color:#fff}
+    .brand-mark{
+      width:48px;height:48px;border-radius:15px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#2563eb,#4f8cff);
+      box-shadow:0 8px 24px rgba(37,99,235,.35);
+      color:#fff;font-size:24px;font-weight:800;text-decoration:none;
+      transition:transform .18s ease,filter .18s ease;
+    }
+    .brand-mark:hover{text-decoration:none;transform:translateY(-1px);filter:brightness(1.08)}
+    .brand-sub{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+    nav,.row,.settings-form,.button-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    nav a{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid transparent;border-radius:10px;color:#dbe8ff}
+    nav a:hover{background:rgba(255,255,255,.04);border-color:var(--border);text-decoration:none}
+    .lang-switch{display:flex;gap:6px;align-items:center}
+    .lang-pill{padding:8px 11px;border:1px solid var(--border);border-radius:10px;color:#dbe8ff;font-weight:600}
+    .lang-pill.active{background:rgba(79,140,255,.18);border-color:rgba(79,140,255,.38);color:#fff}
+    main{max-width:var(--maxw);margin:0 auto;padding:34px 22px 44px}
+    .card{
+      background:linear-gradient(180deg,rgba(22,35,56,.96),rgba(16,27,45,.98));
+      border:1px solid var(--border);border-radius:var(--radius);padding:24px;
+      margin-bottom:18px;box-shadow:var(--shadow);
+    }
+    .card h1,.card h2,.card h3{margin-top:0;letter-spacing:-.02em}
+    .card h1{font-size:38px;margin-bottom:12px}
+    .page-title{margin:0 0 12px;font-size:34px;line-height:1.08;letter-spacing:-.025em}
+    .lead,.muted,.subtitle,.footer-note{color:var(--muted)}
+    .lead,.subtitle{line-height:1.55}
+    .footer-note{margin-top:18px}
+    .field{margin-bottom:16px}
+    label{display:block;font-size:14px;font-weight:600;color:#dbe7f8;margin-bottom:8px}
+    input,button,select,textarea{
+      font:inherit;border-radius:12px;border:1px solid rgba(148,163,184,.22);
+      padding:12px 14px;background:#0a1527;color:var(--text);width:100%;
+    }
+    input:focus,select:focus,textarea:focus{
+      outline:none;border-color:rgba(79,140,255,.9);box-shadow:0 0 0 4px rgba(79,140,255,.18)
+    }
+    button{
+      width:auto;cursor:pointer;background:linear-gradient(180deg,var(--primary),var(--primary-2));
+      border-color:transparent;color:#fff;font-weight:700;padding:12px 18px;
+      box-shadow:0 10px 24px rgba(37,99,235,.28)
+    }
+    button:hover{filter:brightness(1.06)}
+    button.danger{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+    .flash{padding:14px 16px;border-radius:14px;margin:0 0 16px;background:rgba(51,65,85,.55)}
+    .flash.danger{background:rgba(127,29,29,.4)}
+    .flash.success{background:rgba(20,83,45,.42)}
+    code{background:#091322;padding:3px 7px;border-radius:8px;color:#cfe1ff}
+    progress{width:100%;height:18px;border-radius:999px;overflow:hidden}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 10px;border-bottom:1px solid rgba(148,163,184,.12);text-align:left;vertical-align:middle}
+    th{color:#c8d7eb;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+    .grow{flex:1}
+    .section-divider{border:0;border-top:1px solid rgba(148,163,184,.18);margin:20px 0}
+    .checkline{display:inline-flex!important;align-items:center!important;gap:10px!important;margin:0!important;font-weight:600;white-space:nowrap}
+    .checkline input[type="checkbox"]{
+      appearance:auto!important;-webkit-appearance:checkbox!important;
+      width:18px!important;height:18px!important;margin:0!important;padding:0!important;
+      flex:0 0 18px!important;accent-color:var(--primary)
+    }
+    .checkline span{display:inline-block}
+    .inline-field{display:inline-flex!important;align-items:center!important;gap:10px!important;margin:0!important}
+    .inline-field input[type="number"]{width:120px!important}
+
+    .auth-shell{
+      min-height:calc(100vh - 150px);
+      display:grid;grid-template-columns:1.05fr .95fr;grid-template-rows:max-content;
+      gap:28px;align-items:stretch;align-content:center;
+    }
+    .hero-card{
+      padding:34px;background:linear-gradient(180deg,rgba(9,21,39,.65),rgba(9,21,39,.35));
+      border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow)
+    }
+    .auth-shell>.hero-card,.auth-shell>.auth-card{height:100%}
+    .hero-badge{
+      display:inline-flex;padding:8px 12px;border-radius:999px;background:rgba(79,140,255,.14);
+      color:#b8d2ff;border:1px solid rgba(79,140,255,.22);font-size:13px;font-weight:600;margin-bottom:18px
+    }
+    .hero-points{display:grid;gap:12px;margin-top:26px}
+    .hero-point{display:flex;gap:12px;align-items:flex-start}
+    .hero-point i{
+      width:28px;height:28px;border-radius:10px;display:grid;place-items:center;
+      background:rgba(79,140,255,.12);color:#8bb8ff;font-style:normal;flex:0 0 28px
+    }
+    .auth-card{max-width:520px;width:100%;margin-left:auto}
+
+    .action-panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:22px;align-items:end}
+    .upload-form,.folder-create-form{display:flex;gap:12px;align-items:center;min-width:0}
+    .upload-form{flex-wrap:wrap}
+    .folder-create-form{flex-wrap:nowrap}
+    .folder-create-form input[name="name"]{width:auto;min-width:0;flex:1}
+    .folder-create-form button{flex:0 0 auto;white-space:nowrap}
+    .file-picker{
+      display:flex;align-items:center;gap:10px;background:#0a1527;
+      border:1px solid rgba(148,163,184,.22);border-radius:12px;padding:10px 12px;
+      margin:0;min-width:0;flex:1
+    }
+    .file-picker input{display:none}
+    .file-picker-button{
+      display:inline-flex;align-items:center;background:rgba(255,255,255,.08);
+      border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:#fff;white-space:nowrap
+    }
+    .file-picker-name{color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .empty-row{text-align:center;color:var(--muted);padding:28px 10px}
+    .item-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .rename-form{display:flex;gap:8px;align-items:center;min-width:300px}
+    .rename-form input[name="new"]{min-width:150px}
+
+    @media(max-width:940px){
+      .auth-shell{grid-template-columns:1fr;grid-template-rows:auto;min-height:auto;align-content:initial}
+      .auth-shell>.hero-card,.auth-shell>.auth-card{height:auto}
+      .auth-card{margin:0 auto}
+      .action-panel{grid-template-columns:1fr}
+      .header-wrap{align-items:flex-start}
+      .settings-form{align-items:flex-start}
+    }
+    @media(max-width:680px){
+      main{padding:24px 14px}.header-wrap{padding:12px 14px;flex-direction:column}
+      .card{padding:18px}.card h1{font-size:30px}.page-title{font-size:29px}
+      .settings-form{flex-direction:column;align-items:flex-start}.checkline{white-space:normal}
+      .upload-form,.folder-create-form{width:100%;flex-wrap:wrap}
+      .file-picker,.folder-create-form input[name="name"]{width:100%;flex-basis:100%}
+      table{display:block;overflow-x:auto}.rename-form{min-width:260px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-wrap">
+    <div class="brand">
+      <a class="brand-mark" href="{{ url_for('index') }}" title="TNFS Cloud" aria-label="TNFS Cloud">T</a>
+      <div>TNFS Cloud<span class="brand-sub">{{ t('brand_subtitle') }}</span></div>
+    </div>
+    <nav>
+      <div class="lang-switch">
+        <a class="lang-pill {% if g.language == 'pl' %}active{% endif %}" href="{{ url_for('set_language', code='pl', next=request.full_path) }}">PL</a>
+        <a class="lang-pill {% if g.language == 'en' %}active{% endif %}" href="{{ url_for('set_language', code='en', next=request.full_path) }}">EN</a>
+      </div>
+      {% if g.user %}
+        <a href="{{ url_for('dashboard') }}">{{ t('files') }}</a>
+        {% if g.user['is_admin'] %}<a href="{{ url_for('admin') }}">{{ t('administration') }}</a>{% endif %}
+        <form method="post" action="{{ url_for('logout') }}" style="margin:0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">{{ t('logout') }}</button>
+        </form>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

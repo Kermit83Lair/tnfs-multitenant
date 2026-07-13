@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ t('files') }} — TNFS Cloud{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ t('user_files') }} {{ g.user['username'] }}</h1>
+  <p>{{ t('path') }}: <code>/{{ rel }}</code></p>
+  <progress value="{{ used }}" max="{{ quota or used or 1 }}"></progress>
+  <p class="muted">{{ t('used') }}: {{ '%.2f'|format(used/1024/1024) }} MiB / {{ '%.2f'|format(quota/1024/1024) }} MiB</p>
+</div>
+
+<div class="card action-panel">
+  <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="upload-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="path" value="{{ rel }}">
+    <label class="file-picker">
+      <input id="file-input" type="file" name="files" multiple required>
+      <span class="file-picker-button">{{ t('choose_files') }}</span>
+      <span id="selected-files" class="file-picker-name">{{ t('no_file_selected') }}</span>
+    </label>
+    <button type="submit">{{ t('upload_files') }}</button>
+  </form>
+  <form method="post" action="{{ url_for('mkdir') }}" class="folder-create-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="path" value="{{ rel }}">
+    <input name="name" placeholder="{{ t('new_folder') }}" required>
+    <button type="submit">{{ t('create') }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>{{ t('name') }}</th><th>{{ t('size') }}</th><th>{{ t('actions') }}</th></tr></thead>
+    <tbody>
+    {% if rel %}<tr><td><a href="{{ url_for('dashboard', path=parent_rel) }}">../</a></td><td></td><td></td></tr>{% endif %}
+    {% for item in entries %}
+      <tr>
+        <td>{% if item.is_dir %}<a href="{{ url_for('dashboard', path=(rel ~ '/' ~ item.name).strip('/')) }}">📁 {{ item.name }}/</a>{% else %}<a href="{{ url_for('download', path=(rel ~ '/' ~ item.name).strip('/')) }}">{{ item.name }}</a>{% endif %}</td>
+        <td>{% if item.size is not none %}{{ item.size }} B{% endif %}</td>
+        <td><div class="item-actions">
+          <form method="post" action="{{ url_for('rename') }}" class="rename-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="path" value="{{ rel }}"><input type="hidden" name="old" value="{{ item.name }}">
+            <input name="new" value="{{ item.name }}" required><button type="submit">{{ t('rename') }}</button>
+          </form>
+          <form method="post" action="{{ url_for('delete') }}" onsubmit="return confirm({{ t('delete_confirm')|tojson }})">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="path" value="{{ rel }}"><input type="hidden" name="name" value="{{ item.name }}">
+            <button type="submit" class="danger">{{ t('delete') }}</button>
+          </form>
+        </div></td>
+      </tr>
+    {% else %}
+      {% if not rel %}<tr><td colspan="3" class="empty-row">{{ t('empty_directory') }}</td></tr>{% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>{{ t('tnfs_access') }}</h2>
+  <p>{{ t('host_description') }} <code>16384</code>. {{ t('login_field') }}: <code>{{ g.user['username'] }}</code>. {{ t('password') }}: {{ t('generated_key') }}.</p>
+  <p>{{ t('mountpoint_description') }}: <code>/@{{ g.user['username'] }}/{{ t('your_key') }}</code>.</p>
+  <form method="post" action="{{ url_for('regenerate_token') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ t('regenerate_token') }}</button></form>
+  <hr class="section-divider">
+  <form method="post" action="{{ url_for('write_mode') }}" class="settings-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="checkline"><input type="checkbox" name="write_enabled" value="1" {% if not g.user['read_only'] %}checked{% endif %}><span>{{ t('allow_write') }}</span></label>
+    <button type="submit">{{ t('save') }}</button>
+  </form>
+  <p class="muted">{{ t('safer_note') }}</p>
+</div>
+
+<div class="card">
+  <h2>{{ t('panel_password') }}</h2>
+  <form method="post" action="{{ url_for('change_password') }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="password" name="current_password" placeholder="{{ t('current_password') }}" required>
+    <input type="password" name="new_password" minlength="10" placeholder="{{ t('new_password') }}" required>
+    <button type="submit">{{ t('change_password') }}</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const input = document.getElementById('file-input');
+  const label = document.getElementById('selected-files');
+  if (!input || !label) return;
+  const empty = {{ t('no_file_selected')|tojson }};
+  const many = {{ t('files_selected', count='{count}')|tojson }};
+  input.addEventListener('change', () => {
+    if (!input.files || input.files.length === 0) label.textContent = empty;
+    else if (input.files.length === 1) label.textContent = input.files[0].name;
+    else label.textContent = many.replace('{count}', String(input.files.length));
+  });
+})();
+</script>
+{% endblock %}

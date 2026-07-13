@@ -1,0 +1,23 @@
+[Unit]
+Description=TNFS multitenant authentication socket
+After=local-fs.target
+Before=tnfsd-multitenant.service
+
+[Service]
+Type=simple
+User=tnfsweb
+Group=tnfs
+WorkingDirectory=/opt/tnfs-multitenant/web
+EnvironmentFile=/etc/tnfs-panel.env
+ExecStart=/opt/tnfs-multitenant/venv/bin/python /opt/tnfs-multitenant/web/authd.py
+Restart=on-failure
+RestartSec=2
+UMask=0007
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/tnfs-panel /srv/tnfs/tenants
+
+[Install]
+WantedBy=multi-user.target
